@@ -24,6 +24,7 @@ const readingTime = Math.max(1, Math.round(wordCount / 500));
   slug={slug}
   wordCount={wordCount}
   readingTime={readingTime}
+  toc={post.data.toc ?? false}
 >
   <Content />
 </BlogPost>

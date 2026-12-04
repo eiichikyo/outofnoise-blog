@@ -11,9 +11,10 @@ type Props = CollectionEntry<'blog'>['data'] & {
 	slug: string;
 	wordCount: number;
 	readingTime: number;
+	toc?: boolean;
 };
 
-const { title, description, pubDate, slug, wordCount, readingTime } = Astro.props;
+const { title, description, pubDate, slug, wordCount, readingTime, toc = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <html lang="zh">
@@ -33,7 +34,7 @@ const year = new Date().getFullYear();
 			<ThemeToggle />
 		</header>
 
-		<div class="post-layout">
+		<div class:list={['post-layout', { 'has-toc': toc }]}>
 			<main class="post">
 				<article>
 					<header class="post-header">
@@ -44,7 +45,7 @@ const year = new Date().getFullYear();
 						<h1 class="post-title">{title}</h1>
 					</header>
 
-					<div class="prose">
+					<div class="prose" id="prose">
 						<slot />
 					</div>
 
@@ -52,25 +53,56 @@ const year = new Date().getFullYear();
 				</article>
 			</main>
 
-			<aside class="toc" id="toc" aria-label="目錄"></aside>
+			{toc && (
+				<aside class="toc" id="toc" aria-label="目錄">
+					<p class="toc-title">目錄</p>
+					<ul class="toc-list" id="toc-list"></ul>
+				</aside>
+			)}
 		</div>
 
 		<footer class="post-footer">
 			© {year} · <em class="site-name">outofnoise</em> · All rights reserved.
 		</footer>
+
+		{toc && (
+			<script is:inline>
+				(function () {
+					var prose = document.getElementById('prose');
+					var list = document.getElementById('toc-list');
+					if (!prose || !list) return;
+
+					var heads = prose.querySelectorAll('h2, h3, h4, h5');
+					heads.forEach(function (h, i) {
+						if (!h.id) h.id = 'sec-' + i;
+						var li = document.createElement('li');
+						li.className = 'toc-lv-' + h.tagName.charAt(1);
+						var a = document.createElement('a');
+						a.href = '#' + h.id;
+						a.textContent = h.textContent;
+						li.appendChild(a);
+						list.appendChild(li);
+					});
+				})();
+			</script>
+		)}
 	</body>
 </html>
 
 <style>
 	.post-layout {
 		display: grid;
-		grid-template-columns: minmax(0, 720px) 240px;
+		grid-template-columns: minmax(0, 720px);
 		justify-content: center;
 		align-items: start;
 		gap: 2rem;
 		max-width: 1000px;
 		margin: 0 auto;
 		padding: 4.5em 1em 2em;
+	}
+
+	.post-layout.has-toc {
+		grid-template-columns: minmax(0, 720px) 240px;
 	}
 
 	.post {
@@ -111,14 +143,17 @@ const year = new Date().getFullYear();
 		line-height: 1.4;
 		margin: 2.2em 0 1em;
 		text-indent: 0;
+		scroll-margin-top: 6rem;
 	}
 
 	.prose :global(h3),
-	.prose :global(h4) {
+	.prose :global(h4),
+	.prose :global(h5) {
 		font-size: 1.15em;
 		line-height: 1.4;
 		margin: 1.8em 0 0.8em;
 		text-indent: 0;
+		scroll-margin-top: 6rem;
 	}
 
 	.prose :global(ul),
@@ -134,7 +169,16 @@ const year = new Date().getFullYear();
 	.toc {
 		position: sticky;
 		top: 6rem;
-		min-height: 10rem;
+		max-height: calc(100vh - 8rem);
+		overflow-y: auto;
+		font-family: var(--font-title);
+		font-size: 0.9rem;
+	}
+
+	.toc-title {
+		font-weight: 700;
+		color: var(--heading);
+		margin: 0 0 1rem;
 	}
 
 	.post-footer {
@@ -145,8 +189,8 @@ const year = new Date().getFullYear();
 	}
 
 	@media (max-width: 900px) {
-		.post-layout {
-			grid-template-columns: minmax(0, 1fr);
+		.post-layout.has-toc {
+			grid-template-columns: minmax(0, 720px);
 		}
 
 		.toc {
@@ -158,5 +202,32 @@ const year = new Date().getFullYear();
 		.post-layout {
 			padding: 3em 0.5em 1em;
 		}
+	}
+</style>
+
+<style is:global>
+	.toc-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.toc-list li {
+		margin: 0.4rem 0;
+	}
+
+	.toc-list li.toc-lv-2 { padding-left: 0; font-weight: 700; }
+	.toc-list li.toc-lv-3 { padding-left: 1.2em; }
+	.toc-list li.toc-lv-4 { padding-left: 2.4em; font-size: 0.85em; }
+	.toc-list li.toc-lv-5 { padding-left: 3.6em; font-size: 0.8em; }
+
+	.toc-list a {
+		color: var(--muted);
+		text-decoration: none;
+		line-height: 1.5;
+	}
+
+	.toc-list a:hover {
+		color: var(--accent);
 	}
 </style>

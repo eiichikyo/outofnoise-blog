@@ -482,12 +482,12 @@ hr {
 /* 手機版：加寬日期欄，縮小日期字體，避免文字碰到圓點 */
 @media (max-width: 800px) {
     .posts {
-        --line-x: 100px;
+        --line-x: 140px;
     }
 
     .tl-date {
         font-size: 0.72rem;
-        padding-right: 0.5rem;
+        padding-right: 0.32rem;
     }
 
     .tl-body {

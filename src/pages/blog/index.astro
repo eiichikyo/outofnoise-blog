@@ -7,13 +7,13 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-// 依 id 產生固定的水平偏移（-12px 到 +12px），同一篇每次建置都一樣
+// 依 id 產生固定的水平偏移（-8px 到 +8px），同一篇每次建置都一樣
 function hash(str: string): number {
   let h = 0;
   for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0;
   return Math.abs(h);
 }
-const jitter = (id: string) => (hash(id) % 25) - 12;
+const jitter = (id: string) => (hash(id) % 17) - 8;
 ---
 <!doctype html>
 <html lang="zh">
@@ -26,16 +26,15 @@ const jitter = (id: string) => (hash(id) % 25) - 12;
 <body>
 
 <header class="site-top">
-	<a href="/" class="home-link" aria-label="回主頁" title="回主頁">
-		<svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-			stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-			<path d="M3 10.5 12 3l9 7.5" />
-			<path d="M5 9.5V21h14V9.5" />
-		</svg>
-	</a>
-	<ThemeToggle />
+  <a href="/" class="home-link" aria-label="回主頁" title="回主頁">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+    </svg>
+  </a>
+  <ThemeToggle />
 </header>
-
 
 <main class="posts">
   <h1>Posts</h1>
@@ -60,7 +59,7 @@ const jitter = (id: string) => (hash(id) % 25) - 12;
           <span class="tl-dot" style={`--jx:${jitter(post.id)}px`} aria-hidden="true"></span>
 
           <div class="tl-body">
-            <a class="tl-title" href={`/blog/${post.id}`}>
+            <a class="tl-title" href={`/blog/${post.data.slug ?? post.id}`}>
               {post.data.title}
             </a>
             <p class="tl-desc">{post.data.description}</p>

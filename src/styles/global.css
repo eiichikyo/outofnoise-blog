@@ -236,6 +236,29 @@ hr {
     display: block;
 }
 
+/* 回主頁按鈕：與日夜切換同風格 */
+.home-link {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--pill-bg);
+    color: var(--fg);
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.home-link:hover {
+    border-color: var(--accent);
+    transform: rotate(-20deg);
+}
+
+.home-link svg {
+    display: block;
+}
+
 /* ===== 首頁 ===== */
 .page-home {
     display: flex;
@@ -246,7 +269,6 @@ hr {
     box-sizing: border-box;
 }
 
-/* 首頁面板 */
 /* 首頁內容區：與背景同色，不另外畫面板 */
 .home {
     width: 100%;
@@ -284,7 +306,7 @@ hr {
         filter: blur(0);
         transform: none;
     }
-    6% {
+    15% {
         opacity: 1;
         filter: blur(0);
         transform: none;
@@ -295,7 +317,6 @@ hr {
         transform: translateY(-22px) scale(1.2);
     }
 }
-
 
 .nav {
     display: flex;
@@ -340,11 +361,8 @@ hr {
     color: var(--muted);
 }
 
-@media (max-width: 600px) {
-    .stats {
-        bottom: 1.5rem;
-        font-size: 0.75rem;
-    }
+.stats .site-name {
+    font-style: italic;
 }
 
 /* About me 等板塊的占位 */
@@ -383,10 +401,10 @@ hr {
     padding: 0 0 2.25rem;
 }
 
-/* 連到下一個點的線：寬 100px，置中於 --line-x */
+/* 連到下一個點的線：從本篇圓心畫到下一篇圓心 */
 .tl-link {
     position: absolute;
-    top: 0.75rem;
+    top: calc(0.75rem + 5px);
     left: calc(var(--line-x) - 50px);
     width: 100px;
     height: 100%;
@@ -409,7 +427,7 @@ hr {
     white-space: nowrap;
 }
 
-/* 點：位置由 --jx 做水平偏移 */
+/* 圓點：位置由 --jx 做水平偏移，手機版同樣套用 */
 .tl-dot {
     position: absolute;
     top: 0.75rem;
@@ -466,19 +484,15 @@ hr {
     color: var(--accent);
 }
 
-/* 手機版：縮小日期欄，點不做偏移避免貼邊 */
+/* 手機版：加寬日期欄，縮小日期字體，避免文字碰到圓點 */
 @media (max-width: 600px) {
     .posts {
-        --line-x: 72px;
+        --line-x: 100px;
     }
 
     .tl-date {
-        font-size: 0.75rem;
-        padding-right: 0.9rem;
-    }
-
-    .tl-dot {
-        transform: translate(-50%, 0);
+        font-size: 0.72rem;
+        padding-right: 0.5rem;
     }
 
     .tl-body {
@@ -509,6 +523,7 @@ hr {
     font-weight: 700;
 }
 
+/* ===== 響應式（首頁與友鏈） ===== */
 @media (max-width: 600px) {
     .page-home {
         padding: 1.5em 0.75em;
@@ -528,71 +543,4 @@ hr {
     .home h1 .ch {
         animation: none;
     }
-}
-
-
-/* ===== Reaction（啤酒） ===== */
-.reaction {
-    display: flex;
-    justify-content: center;
-    margin: 3rem 0 0;
-}
-
-.reaction-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 10px 22px;
-    font: inherit;
-    font-size: 1rem;
-    color: var(--fg);
-    background: var(--pill-bg);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.reaction-btn:hover {
-    border-color: var(--accent);
-}
-
-.reaction-btn.is-reacted {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-.reaction-emoji {
-    font-size: 1.2em;
-    line-height: 1;
-}
-
-.reaction-count {
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    min-width: 2ch;
-    text-align: left;
-}
-
-/* 回主頁按鈕：與日夜切換同風格 */
-.home-link {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--pill-bg);
-    color: var(--fg);
-    text-decoration: none;
-    transition: 0.3s;
-}
-
-.home-link:hover {
-    border-color: var(--accent);
-    transform: rotate(-20deg);
-}
-
-.home-link svg {
-    display: block;
 }

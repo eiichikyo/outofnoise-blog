@@ -480,9 +480,9 @@ hr {
 }
 
 /* 手機版：加寬日期欄，縮小日期字體，避免文字碰到圓點 */
-@media (max-width: 700px) {
+@media (max-width: 800px) {
     .posts {
-        --line-x: 120px;
+        --line-x: 220px;
     }
 
     .tl-date {

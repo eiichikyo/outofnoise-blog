@@ -1,0 +1,509 @@
+---
+interface Props {
+	slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<section class="comments" data-slug={slug} aria-label="留言">
+	<div class="comments-head">
+		<h2 class="comments-title">留言 <span id="comment-count"></span></h2>
+		<button type="button" class="admin-toggle" id="admin-toggle">管理</button>
+	</div>
+
+	<ul class="comment-list" id="comment-list"></ul>
+	<p class="comment-empty" id="comment-empty" hidden>還沒有留言，來當第一個吧。</p>
+
+	<form class="comment-form" id="comment-form">
+		<div class="reply-banner" id="reply-banner" hidden>
+			<span id="reply-target-text"></span>
+			<button type="button" id="reply-cancel">取消回覆</button>
+		</div>
+		<div class="form-row">
+			<input name="name" maxlength="30" placeholder="暱稱（選填）" autocomplete="nickname" />
+			<input name="email" type="email" maxlength="100" placeholder="email（選填，不會公開）" autocomplete="email" />
+		</div>
+		<!-- 蜜罐：使用者看不到 -->
+		<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+		<textarea name="body" id="comment-body" maxlength="500" rows="4" required placeholder="留下你的想法…"></textarea>
+		<div class="comment-actions">
+			<span class="comment-status" id="comment-status" role="status"></span>
+			<button type="submit" id="comment-submit">送出</button>
+		</div>
+	</form>
+</section>
+
+<script is:inline>
+	(function () {
+		var section = document.querySelector('.comments');
+		if (!section) return;
+
+		var slug = section.dataset.slug;
+		var list = document.getElementById('comment-list');
+		var empty = document.getElementById('comment-empty');
+		var countEl = document.getElementById('comment-count');
+		var form = document.getElementById('comment-form');
+		var status = document.getElementById('comment-status');
+		var submit = document.getElementById('comment-submit');
+		var banner = document.getElementById('reply-banner');
+		var bannerText = document.getElementById('reply-target-text');
+		var cancelBtn = document.getElementById('reply-cancel');
+		var bodyEl = document.getElementById('comment-body');
+		var adminBtn = document.getElementById('admin-toggle');
+		var endpoint = '/api/comments?slug=' + encodeURIComponent(slug);
+		var TOKEN_KEY = 'comments-admin-token';
+
+		var comments = [];
+		var replyTarget = null;
+		var adminMode = false;
+		var adminToken = '';
+		try { adminToken = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+
+		function authHeaders() {
+			var h = {};
+			if (adminToken) h['Authorization'] = 'Bearer ' + adminToken;
+			return h;
+		}
+
+		function saveToken(t) {
+			adminToken = t;
+			try {
+				if (t) localStorage.setItem(TOKEN_KEY, t);
+				else localStorage.removeItem(TOKEN_KEY);
+			} catch (e) {}
+		}
+
+		function formatDate(iso) {
+			return new Date(iso).toLocaleString('zh-TW', {
+				year: 'numeric', month: '2-digit', day: '2-digit',
+				hour: '2-digit', minute: '2-digit'
+			});
+		}
+
+		function updateAdminBtn() {
+			adminBtn.textContent = adminMode ? '退出管理' : '管理';
+		}
+
+		adminBtn.addEventListener('click', function () {
+			if (adminMode || adminToken) {
+				saveToken('');
+				adminMode = false;
+				updateAdminBtn();
+				load();
+				return;
+			}
+			var input = prompt('請輸入管理密碼');
+			if (!input) return;
+			saveToken(input.trim());
+			load();
+		});
+
+		function setReplyTarget(c) {
+			replyTarget = { id: c.id, name: c.name };
+			bannerText.textContent = '回覆 ' + c.name;
+			banner.hidden = false;
+			section.querySelector('.comment-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+			bodyEl.focus();
+		}
+
+		function clearReplyTarget() {
+			replyTarget = null;
+			banner.hidden = true;
+			bannerText.textContent = '';
+		}
+
+		cancelBtn.addEventListener('click', clearReplyTarget);
+
+		function deleteComment(c) {
+			var childCount = comments.filter(function (x) { return x.parentId === c.id; }).length;
+			var msg = childCount
+				? '確定刪除這則留言？底下 ' + childCount + ' 則回覆也會一併刪除。'
+				: '確定刪除這則留言？';
+			if (!confirm(msg)) return;
+
+			fetch(endpoint + '&id=' + encodeURIComponent(c.id), {
+				method: 'DELETE',
+				headers: authHeaders()
+			})
+				.then(function (r) {
+					if (!r.ok) throw new Error('刪除失敗（' + r.status + '）');
+					return load();
+				})
+				.catch(function (err) {
+					status.textContent = err.message;
+				});
+		}
+
+		function makeItem(c, isReply) {
+			var li = document.createElement('li');
+			li.className = isReply ? 'comment-item is-reply' : 'comment-item';
+
+			var meta = document.createElement('div');
+			meta.className = 'comment-meta';
+
+			var name = document.createElement('strong');
+			name.textContent = c.name;
+			meta.appendChild(name);
+
+			if (c.replyTo) {
+				var to = document.createElement('span');
+				to.className = 'comment-to';
+				to.textContent = '回覆 @' + c.replyTo;
+				meta.appendChild(to);
+			}
+
+			if (adminMode && c.email) {
+				var mail = document.createElement('span');
+				mail.className = 'comment-email';
+				mail.textContent = c.email;
+				meta.appendChild(mail);
+			}
+
+			var time = document.createElement('time');
+			time.dateTime = c.createdAt;
+			time.textContent = formatDate(c.createdAt);
+			meta.appendChild(time);
+
+			var body = document.createElement('p');
+			body.className = 'comment-body';
+			body.textContent = c.body; // textContent 防止 XSS
+
+			var links = document.createElement('div');
+			links.className = 'comment-links';
+
+			var replyBtn = document.createElement('button');
+			replyBtn.type = 'button';
+			replyBtn.className = 'reply-btn';
+			replyBtn.textContent = '回覆';
+			replyBtn.addEventListener('click', function () { setReplyTarget(c); });
+			links.appendChild(replyBtn);
+
+			if (adminMode) {
+				var delBtn = document.createElement('button');
+				delBtn.type = 'button';
+				delBtn.className = 'delete-btn';
+				delBtn.textContent = '刪除';
+				delBtn.addEventListener('click', function () { deleteComment(c); });
+				links.appendChild(delBtn);
+			}
+
+			li.appendChild(meta);
+			li.appendChild(body);
+			li.appendChild(links);
+			return li;
+		}
+
+		function render() {
+			list.innerHTML = '';
+			countEl.textContent = comments.length ? '(' + comments.length + ')' : '';
+			empty.hidden = comments.length > 0;
+
+			var replies = {};
+			comments.forEach(function (c) {
+				if (c.parentId) {
+					(replies[c.parentId] = replies[c.parentId] || []).push(c);
+				}
+			});
+
+			comments.filter(function (c) { return !c.parentId; }).forEach(function (root) {
+				var li = makeItem(root, false);
+				var kids = replies[root.id];
+				if (kids && kids.length) {
+					var ul = document.createElement('ul');
+					ul.className = 'reply-list';
+					kids.forEach(function (k) { ul.appendChild(makeItem(k, true)); });
+					li.appendChild(ul);
+				}
+				list.appendChild(li);
+			});
+		}
+
+		function load() {
+			return fetch(endpoint, { headers: authHeaders() })
+				.then(function (r) {
+					if (!r.ok) throw new Error('留言載入失敗（' + r.status + '）');
+					return r.json();
+				})
+				.then(function (data) {
+					if (adminToken && !data.admin) {
+						saveToken('');
+						alert('管理密碼錯誤');
+					}
+					adminMode = !!data.admin;
+					updateAdminBtn();
+					comments = data.comments || [];
+					render();
+				})
+				.catch(function (err) {
+					status.textContent = err.message;
+				});
+		}
+
+		form.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var fd = new FormData(form);
+			var payload = {
+				name: String(fd.get('name') || ''),
+				email: String(fd.get('email') || ''),
+				body: String(fd.get('body') || ''),
+				website: String(fd.get('website') || ''),
+				parentId: replyTarget ? replyTarget.id : null
+			};
+
+			if (!payload.body.trim()) return;
+
+			submit.disabled = true;
+			status.textContent = '送出中…';
+
+			fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+				.then(function (r) {
+					return r.json().then(function (data) {
+						if (!r.ok) throw new Error(data.error || '送出失敗（' + r.status + '）');
+						return data;
+					});
+				})
+				.then(function () {
+					form.reset();
+					clearReplyTarget();
+					status.textContent = '已送出';
+					return load();
+				})
+				.catch(function (err) {
+					status.textContent = err.message;
+				})
+				.finally(function () {
+					submit.disabled = false;
+					setTimeout(function () { status.textContent = ''; }, 3000);
+				});
+		});
+
+		load();
+	})();
+</script>
+
+<style>
+	.comments {
+		margin-top: 3rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--border);
+		font-family: var(--font-title);
+		font-size: 0.95rem;
+	}
+
+	.comments-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-bottom: 1.5rem;
+	}
+
+	.comments-title {
+		font-size: 1.1rem;
+		color: var(--heading);
+		margin: 0;
+	}
+
+	.admin-toggle {
+		font: inherit;
+		font-size: 0.8rem;
+		color: var(--subtle);
+		background: none;
+		border: none;
+		cursor: pointer;
+	}
+
+	.admin-toggle:hover {
+		color: var(--accent);
+	}
+
+	.comment-list {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 2rem;
+	}
+
+	.comment-item {
+		padding: 1rem 0;
+		border-bottom: 1px dashed var(--border);
+	}
+
+	.comment-item.is-reply {
+		padding: 0.75rem 0 0.75rem 1rem;
+		border-bottom: none;
+		border-left: 2px solid var(--border);
+	}
+
+	.reply-list {
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 0 1.5rem;
+	}
+
+	.comment-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: baseline;
+		font-size: 0.85rem;
+		color: var(--subtle);
+		margin-bottom: 0.4rem;
+	}
+
+	.comment-meta strong {
+		color: var(--fg);
+		font-weight: 600;
+	}
+
+	.comment-to {
+		color: var(--accent);
+	}
+
+	.comment-email {
+		color: var(--subtle);
+		font-style: italic;
+	}
+
+	.comment-body {
+		margin: 0;
+		line-height: 1.8;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	.comment-links {
+		display: flex;
+		gap: 0.9rem;
+		margin-top: 0.4rem;
+	}
+
+	.reply-btn,
+	.delete-btn {
+		font: inherit;
+		font-size: 0.8rem;
+		color: var(--subtle);
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+	}
+
+	.reply-btn:hover {
+		color: var(--accent);
+	}
+
+	.delete-btn:hover {
+		color: #c0392b;
+	}
+
+	.comment-empty {
+		color: var(--subtle);
+	}
+
+	.comment-form {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+
+	.form-row {
+		display: flex;
+		gap: 0.6rem;
+	}
+
+	.form-row input {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.reply-banner {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.85rem;
+		color: var(--accent);
+		padding: 0.4rem 0.8rem;
+		border: 1px dashed var(--accent);
+		border-radius: 8px;
+	}
+
+	.reply-banner button {
+		font: inherit;
+		font-size: 0.8rem;
+		color: var(--subtle);
+		background: none;
+		border: none;
+		cursor: pointer;
+	}
+
+	.comment-form input,
+	.comment-form textarea {
+		font: inherit;
+		color: var(--fg);
+		background: var(--panel-bg);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		padding: 0.6rem 0.8rem;
+	}
+
+	.comment-form textarea {
+		resize: vertical;
+	}
+
+	.comment-form input:focus,
+	.comment-form textarea:focus {
+		outline: none;
+		border-color: var(--accent);
+	}
+
+	/* 蜜罐欄位移出畫面 */
+	.comment-form .hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	.comment-actions {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.comment-status {
+		font-size: 0.85rem;
+		color: var(--subtle);
+	}
+
+	.comment-actions button {
+		font: inherit;
+		padding: 0.5rem 1.2rem;
+		color: var(--fg);
+		background: var(--panel-bg);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+
+	.comment-actions button:hover:not(:disabled) {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.comment-actions button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	@media (max-width: 600px) {
+		.form-row {
+			flex-direction: column;
+		}
+	}
+</style>

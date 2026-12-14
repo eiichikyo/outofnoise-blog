@@ -4,27 +4,35 @@
  * License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
  */
 
-/* ===== 字體（自架，不依賴 Google Fonts） ===== */
+/* =====================================================================
+ * 字體
+ * 透過 Fontsource 自架字體，不依賴 Google Fonts，本地與 Netlify 行為一致。
+ * 400 / 700 為楷體的一般與粗體，mono 用於日期、程式碼等等寬場景。
+ * ===================================================================== */
 @import "@fontsource/lxgw-wenkai-tc/400.css";
 @import "@fontsource/lxgw-wenkai-tc/700.css";
 @import "@fontsource/noto-sans-mono/400.css";
 
-/* ===== 配色與字體變數 ===== */
+/* =====================================================================
+ * 配色與字體變數
+ * 所有顏色都寫成變數，日間為預設 :root，夜間由 <html data-theme="dark"> 覆蓋。
+ * 之後要微調配色，只需改這一段。
+ * ===================================================================== */
 :root {
-    color-scheme: light;
-    --bg-color: #ebe0c4;
-    --fg: #2b2620;
-    --heading: #1f1b16;
-    --muted: #6b6256;
-    --subtle: #8c8272;
-    --border: #cdbf9f;
-    --code-bg: rgba(43, 38, 32, 0.08);
-    --pill-bg: rgba(251, 246, 233, 0.6);
-    --accent: #c2552b;
-    --hover-bg: #2b2620;
-    --hover-fg: #f5efe3;
-    --font-title: "LXGW WenKai TC", "STKaiti", "Kaiti TC", "KaiTi", serif;
-    --font-sans: var(--font-title);
+    color-scheme: light;               /* 讓瀏覽器的表單、捲軸等跟著日間配色 */
+    --bg-color: #ebe0c4;               /* 全站背景（米黃） */
+    --fg: #2b2620;                     /* 一般文字 */
+    --heading: #1f1b16;                /* 標題文字 */
+    --muted: #6b6256;                  /* 次要文字（描述、目錄） */
+    --subtle: #8c8272;                 /* 更淡的文字（日期、meta） */
+    --border: #cdbf9f;                 /* 分隔線、邊框 */
+    --code-bg: rgba(43, 38, 32, 0.08); /* 行內程式碼背景 */
+    --pill-bg: rgba(251, 246, 233, 0.6); /* 按鈕、導覽膠囊的半透明底 */
+    --accent: #c2552b;                 /* 強調色（連結 hover、圓點） */
+    --hover-bg: #2b2620;               /* 導覽按鈕 hover 底色 */
+    --hover-fg: #f5efe3;               /* 導覽按鈕 hover 文字色 */
+    --font-title: "LXGW WenKai TC", "STKaiti", "Kaiti TC", "KaiTi", serif; /* 楷體字族 */
+    --font-sans: var(--font-title);    /* 全站預設字體改為楷體 */
     --font-mono: "Noto Sans Mono", ui-monospace, monospace;
     /* 面板（首頁、文章頁、目錄共用） */
     --panel-bg: rgba(255, 250, 238, 0.75);
@@ -33,7 +41,7 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg-color: #0f1a2e;
+    --bg-color: #0f1a2e;               /* 夜間：海軍藍背景 */
     --fg: #e6ecf5;
     --heading: #ffffff;
     --muted: #9fb0c9;
@@ -41,28 +49,32 @@
     --border: #26354f;
     --code-bg: rgba(255, 255, 255, 0.08);
     --pill-bg: rgba(22, 35, 61, 0.6);
-    --accent: #ffb86b;
+    --accent: #ffb86b;                 /* 夜間：琥珀橘點綴 */
     --hover-bg: #ffb86b;
     --hover-fg: #0f1a2e;
     --panel-bg: rgba(20, 26, 40, 0.72);
     --panel-border: #26354f;
 }
 
-/* ===== 基礎排版（Bear Blog 結構） ===== */
+/* =====================================================================
+ * 基礎排版（沿用 Bear Blog 結構）
+ * 設定全站 body、標題、連結、程式碼等預設樣式。
+ * ===================================================================== */
 body {
     font-family: var(--font-sans);
     margin: 0;
     padding: 0;
     text-align: left;
     background: var(--bg-color);
-    word-wrap: break-word;
+    word-wrap: break-word;             /* 長字串自動換行，避免撐破版面 */
     overflow-wrap: break-word;
     color: var(--fg);
     font-size: 20px;
     line-height: 1.7;
-    transition: background-color 0.3s, color 0.3s;
+    transition: background-color 0.3s, color 0.3s; /* 切換日夜時平滑過渡 */
 }
 
+/* 通用 main 寬度（首頁、友鏈等使用；文章頁與時間軸有自己的版面） */
 main {
     width: 720px;
     max-width: calc(100% - 2em);
@@ -70,6 +82,7 @@ main {
     padding: 3em 1em;
 }
 
+/* 所有標題統一楷體、粗體，顏色用 --heading */
 h1,
 h2,
 h3,
@@ -83,6 +96,7 @@ h6 {
     font-weight: 700;
 }
 
+/* 標題大小（相對 body 的倍率），文章內的 h2~h5 另有覆寫 */
 h1 { font-size: 3.052em; }
 h2 { font-size: 2.441em; }
 h3 { font-size: 1.953em; }
@@ -94,6 +108,7 @@ b {
     font-weight: 700;
 }
 
+/* 連結統一用強調色，hover 不變色以免干擾閱讀 */
 a {
     color: var(--accent);
 }
@@ -108,7 +123,7 @@ p {
 
 textarea {
     width: 100%;
-    font-size: 16px;
+    font-size: 16px;                   /* 16px 以上可避免 iOS 點擊輸入框時自動放大 */
 }
 
 input {
@@ -120,11 +135,12 @@ table {
 }
 
 img {
-    max-width: 100%;
+    max-width: 100%;                   /* 圖片不超出容器 */
     height: auto;
     border-radius: 8px;
 }
 
+/* 行內程式碼 */
 code {
     font-family: var(--font-mono);
     padding: 2px 5px;
@@ -132,16 +148,19 @@ code {
     border-radius: 2px;
 }
 
+/* 程式碼區塊 */
 pre {
     font-family: var(--font-mono);
     padding: 1.5em;
     border-radius: 8px;
 }
 
+/* 區塊內的 code 不要再套用行內程式碼的底色與內距 */
 pre > code {
     all: unset;
 }
 
+/* 引用文字：左側強調色邊線 */
 blockquote {
     border-left: 4px solid var(--accent);
     padding: 0 0 0 20px;
@@ -154,6 +173,7 @@ hr {
     border-top: 1px solid var(--border);
 }
 
+/* 手機寬度（720px 以下）縮小基礎字級與 main 內距 */
 @media (max-width: 720px) {
     body {
         font-size: 18px;
@@ -164,6 +184,7 @@ hr {
     }
 }
 
+/* 僅供螢幕閱讀器使用，視覺上隱藏但仍可被讀取 */
 .sr-only {
     border: 0;
     padding: 0;
@@ -177,17 +198,21 @@ hr {
     white-space: nowrap;
 }
 
-/* ===== 頂部列（主題切換 + RSS） ===== */
+/* =====================================================================
+ * 頂部列（主題切換、回主頁、RSS）
+ * .site-top 固定在視窗右上角，內部按鈕以 gap 等距排列。
+ * ===================================================================== */
 .site-top {
-    position: fixed;
+    position: fixed;                   /* 不隨捲動移動 */
     top: 24px;
     right: 32px;
     display: flex;
-    align-items: center;
+    align-items: center;               /* 讓所有按鈕垂直置中，同一水平線 */
     gap: 16px;
-    z-index: 10;
+    z-index: 10;                       /* 確保浮在內容之上 */
 }
 
+/* RSS 圖示：預設半透明，hover 時變清楚並變強調色 */
 .rss-link {
     display: flex;
     color: var(--fg);
@@ -200,11 +225,12 @@ hr {
     color: var(--accent);
 }
 
+/* 日夜切換按鈕：圓形、細邊框，與回主頁按鈕同尺寸 */
 .theme-toggle {
     width: 40px;
     height: 40px;
     display: grid;
-    place-items: center;
+    place-items: center;               /* 讓圖示在按鈕中心 */
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 50%;
@@ -216,14 +242,14 @@ hr {
 
 .theme-toggle:hover {
     border-color: var(--accent);
-    transform: rotate(20deg);
+    transform: rotate(20deg);          /* hover 時輕微旋轉，增加互動感 */
 }
 
 .theme-toggle svg {
-    display: block;
+    display: block;                    /* 移除 svg 底部多出的行高空隙 */
 }
 
-/* 按鈕顯示「即將切換到的模式」圖示 */
+/* 切換圖示：目前是日間時顯示月亮（點了會變夜間），夜間時顯示太陽 */
 .theme-toggle .i-sun {
     display: none;
 }
@@ -236,7 +262,7 @@ hr {
     display: block;
 }
 
-/* 回主頁按鈕：與日夜切換同風格 */
+/* 回主頁按鈕：外觀與切換按鈕一致 */
 .home-link {
     width: 40px;
     height: 40px;
@@ -252,14 +278,18 @@ hr {
 
 .home-link:hover {
     border-color: var(--accent);
-    transform: rotate(-20deg);
+    transform: rotate(-20deg);         /* 與切換按鈕反向旋轉 */
 }
 
 .home-link svg {
     display: block;
 }
 
-/* ===== 首頁 ===== */
+/* =====================================================================
+ * 首頁
+ * ===================================================================== */
+
+/* 首頁外層：整頁置中，最小高度為一個視窗 */
 .page-home {
     display: flex;
     justify-content: center;
@@ -279,27 +309,29 @@ hr {
     text-align: center;
 }
 
+/* 首頁大標題：字距拉開，營造安靜的氛圍 */
 .home h1 {
     font-family: var(--font-title);
     font-weight: 700;
-    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem); /* 依視窗寬度平滑縮放 */
     letter-spacing: 0.25em;
     line-height: 1.4;
     margin: 0 0 2.5rem;
     color: var(--heading);
 }
 
-/* 標題：打開即全部可見，停留後逐字蒸發，播一次後保持消失 */
+/* 標題逐字蒸發：JS/Astro 把每個字包成 .ch，並設定 --i 來錯開時間 */
 .home h1 .ch {
-    display: inline-block;
+    display: inline-block;             /* transform 與 filter 需要 inline-block 才生效 */
     animation-name: evaporate;
-    animation-duration: 10s;
+    animation-duration: 10s;           /* 單字動畫總長 */
     animation-timing-function: ease-in-out;
-    animation-iteration-count: 1;
-    animation-fill-mode: both;
-    animation-delay: calc(var(--i) * 0.5s);
+    animation-iteration-count: 1;      /* 只播一次 */
+    animation-fill-mode: both;         /* 結束後停在最後一幀（保持消失） */
+    animation-delay: calc(var(--i) * 0.5s); /* 第 i 個字延遲 i × 0.5 秒，形成由左到右的波動 */
 }
 
+/* 蒸發關鍵影格：開始時完全可見，結束時淡出、模糊並向上飄散 */
 @keyframes evaporate {
     0% {
         opacity: 1;
@@ -313,12 +345,13 @@ hr {
     }
 }
 
+/* 首頁導覽按鈕（Posts、友鏈）的排列 */
 .nav {
     display: flex;
     justify-content: center;
     gap: 24px;
     margin-bottom: 3rem;
-    flex-wrap: wrap;
+    flex-wrap: wrap;                   /* 窄螢幕時自動換行 */
 }
 
 .nav a {
@@ -333,18 +366,20 @@ hr {
 }
 
 .nav a:hover {
-    background: var(--hover-bg);
+    background: var(--hover-bg);       /* hover 時反色 */
     color: var(--hover-fg);
     border-color: var(--hover-bg);
 }
 
-/* 首頁底部統計：與第二行同色，靠底部、文字左對齊、整體水平置中 */
+/* 首頁底部統計（運行天數、字數、版權）
+ * 使用 fixed 固定在視窗底部，left 50% + translateX(-50%) 讓整塊水平置中，
+ * 內部文字仍靠左對齊。 */
 .stats {
     position: fixed;
     bottom: 2.5rem;
     left: 50%;
     transform: translateX(-50%);
-    width: max-content;
+    width: max-content;                /* 寬度依內容決定，置中才準確 */
     text-align: left;
     font-size: 0.8rem;
     color: var(--muted);
@@ -357,10 +392,10 @@ hr {
 }
 
 .stats .site-name {
-    font-style: italic;
+    font-style: italic;                /* 站名斜體 */
 }
 
-/* About me 等板塊的占位 */
+/* About me 等之後新增的板塊：沒有內容時自動隱藏，不佔空間 */
 .home-section:empty {
     display: none;
 }
@@ -370,9 +405,30 @@ hr {
     text-align: left;
 }
 
-/* ===== 時間軸（文章列表頁） ===== */
+/* =====================================================================
+ * 時間軸（文章列表頁 /blog）
+ *
+ * 版面概念：
+ *   [ 日期欄 ][ 軸線與圓點 ][ 文字內容 ]
+ *   --line-x 決定時間軸線的 x 位置，日期欄與圓點都以它為基準。
+ * ===================================================================== */
+
+/* 時間軸的參數（桌面版預設值） */
 .posts {
-    --line-x: 130px;
+    --line-x: 120px;                   /* 時間軸線距離列表左側的距離 */
+    --jitter: 8px;                     /* 圓點水平偏移的最大幅度，需與 JS 的 JITTER 一致 */
+    --date-gap: 28px;                  /* 日期文字右端與時間軸線之間的距離 */
+}
+
+/* 手機版參數（800px 以下）
+ * 加寬日期欄、縮短圓點偏移的距離感，避免日期被圓點或線段遮住。
+ * 注意：此處數值與 .posts 的 JITTER 需保持一致，否則日期寬度計算會錯位。 */
+@media (max-width: 800px) {
+    .posts {
+        --line-x: 140px;               /* 手機版時間軸線更靠右，給日期更多空間 */
+        --jitter: 8px;
+        --date-gap: 22px;              /* 手機版日期與線的間距略小 */
+    }
 }
 
 .posts h1 {
@@ -382,47 +438,52 @@ hr {
     margin: 0 0 2.5rem;
 }
 
+/* 列表容器：清除預設的 ol 樣式 */
 .timeline {
     list-style: none;
     margin: 0;
     padding: 0;
-    position: relative;
+    position: relative;                /* 作為內部絕對定位元素的參考框 */
 }
 
+/* 每篇文章一列：左側是 grid 的第一欄（日期＋軸線基準），右側是內容 */
 .tl-item {
     position: relative;
     display: grid;
     grid-template-columns: var(--line-x) 1fr;
-    padding: 0 0 2.25rem;
+    padding: 0 0 2.25rem;              /* 列與列之間的垂直間距 */
 }
 
-/* 連到下一個點的線：從本篇圓心畫到下一篇圓心 */
+/* 連接線：從本篇圓心畫到下一篇圓心
+ * SVG 寬 100px，置中於 --line-x；top 加 5px 讓起點對準圓點中心（圓點高 10px） */
 .tl-link {
     position: absolute;
     top: calc(0.75rem + 5px);
     left: calc(var(--line-x) - 50px);
     width: 100px;
-    height: 100%;
+    height: 100%;                      /* 高度等於本列高度，即兩圓點之間的距離 */
     overflow: visible;
-    pointer-events: none;
+    pointer-events: none;              /* 線段不攔截滑鼠事件 */
 }
 
 .tl-link line {
     stroke: var(--border);
     stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
+    vector-effect: non-scaling-stroke; /* 拉伸 SVG 時線寬不變形 */
 }
 
+/* 日期：寬度 = 軸線位置 − 日期間距 − 偏移量，確保日期永遠在圓點偏移範圍之外 */
 .tl-date {
     font-family: var(--font-title);
-    font-size: 0.7rem;
+    font-size: 0.9rem;
     color: var(--subtle);
-    text-align: right;
-    padding: 0.35rem 1.5rem 0 0;
-    white-space: nowrap;
+    text-align: right;                 /* 靠右貼近軸線 */
+    width: calc(var(--line-x) - var(--date-gap) - var(--jitter));
+    padding: 0.35rem 0 0 0;            /* 微調垂直位置，讓日期與標題首行對齊 */
+    white-space: nowrap;               /* 日期不換行 */
 }
 
-/* 圓點：位置由 --jx 做水平偏移，手機版同樣套用 */
+/* 圓點：位置由 --jx（由 Astro 每篇算出）做水平偏移，桌面與手機共用 */
 .tl-dot {
     position: absolute;
     top: 0.75rem;
@@ -431,16 +492,18 @@ hr {
     height: 10px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 4px var(--bg-color);
-    transform: translate(calc(-50% + var(--jx, 0px)), 0);
+    box-shadow: 0 0 0 4px var(--bg-color); /* 外圈背景色的光暈，讓線段在圓點處斷開 */
+    transform: translate(calc(-50% + var(--jx, 0px)), 0); /* -50% 讓圓心對準軸線，再加偏移 */
     transition: transform 0.3s;
-    z-index: 1;
+    z-index: 1;                        /* 蓋在線段之上 */
 }
 
+/* hover 時圓點放大，提示可互動 */
 .tl-item:hover .tl-dot {
     transform: translate(calc(-50% + var(--jx, 0px)), 0) scale(1.4);
 }
 
+/* 文字內容欄：左側留白，與軸線拉開距離 */
 .tl-body {
     padding-left: 2.5rem;
 }
@@ -458,12 +521,21 @@ hr {
     color: var(--accent);
 }
 
-.tl-desc {
-    margin: 0.5rem 0 0;
+/* 已讀文章：由 JS 依 localStorage 加上 .is-visited，顏色轉淡 */
+.tl-title.is-visited {
     color: var(--muted);
-    line-height: 1.6;
 }
 
+/* 文章描述：比標題小、顏色淡，降低視覺存在感 */
+.tl-desc {
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    color: var(--subtle);
+    line-height: 1.6;
+    opacity: 0.85;
+}
+
+/* 標籤列 */
 .tl-tags {
     margin: 0.5rem 0 0;
     font-size: 0.85rem;
@@ -479,34 +551,25 @@ hr {
     color: var(--accent);
 }
 
-/* 手機版：加寬日期欄，縮小日期字體，避免文字碰到圓點 */
-@media (max-width: 800px) {
-    .posts {
-        --line-x: 140px;
-    }
+/* =====================================================================
+ * 文章頁正文
+ * 只統一字體與粗細；段落、標題大小、行距等排版在 BlogPost.astro 內設定。
+ * ===================================================================== */
 
-    .tl-date {
-        font-size: 0.72rem;
-        padding-right: 0.32rem;
-    }
-
-    .tl-body {
-        padding-left: 1.1rem;
-    }
-}
-
-/* ===== 文章頁正文：所有文字統一楷體，程式碼例外 ===== */
+/* 正文內所有元素（包含 Markdown 產生的）都使用楷體 */
 .prose,
 .prose * {
     font-family: var(--font-title);
 }
 
+/* 程式碼相關元素例外，維持等寬字體 */
 .prose code,
 .prose pre,
 .prose pre * {
     font-family: var(--font-mono);
 }
 
+/* 正文內標題與強調文字統一為粗體 */
 .prose h1,
 .prose h2,
 .prose h3,
@@ -518,7 +581,10 @@ hr {
     font-weight: 700;
 }
 
-/* ===== 響應式（首頁與友鏈） ===== */
+/* =====================================================================
+ * 響應式（首頁與友鏈）
+ * 600px 以下縮小首頁內距與導覽按鈕間距。
+ * ===================================================================== */
 @media (max-width: 600px) {
     .page-home {
         padding: 1.5em 0.75em;
@@ -534,6 +600,7 @@ hr {
     }
 }
 
+/* 使用者開啟「減少動態效果」時，關閉標題的蒸發動畫 */
 @media (prefers-reduced-motion: reduce) {
     .home h1 .ch {
         animation: none;

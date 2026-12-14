@@ -7,13 +7,24 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-// 依 id 產生固定的水平偏移（-8px 到 +8px），同一篇每次建置都一樣
+// 將日期格式化為 yyyy/mm/dd，月與日不足兩位時補 0
+function formatDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}/${m}/${day}`;
+}
+
+// 圓點水平偏移的最大幅度（px），需與 global.css 的 --jitter 一致
+const JITTER = 8;
+
+// 依 id 產生固定的水平偏移，同一篇每次建置都一樣
 function hash(str: string): number {
   let h = 0;
   for (const c of str) h = (h * 31 + c.charCodeAt(0)) | 0;
   return Math.abs(h);
 }
-const jitter = (id: string) => (hash(id) % 17) - 8;
+const jitter = (id: string) => (hash(id) % (JITTER * 2 + 1)) - JITTER;
 ---
 <!doctype html>
 <html lang="zh">
@@ -53,13 +64,13 @@ const jitter = (id: string) => (hash(id) % 17) - 8;
           )}
 
           <time class="tl-date" datetime={post.data.pubDate.toISOString()}>
-            {post.data.pubDate.toLocaleDateString('zh-TW')}
+            {formatDate(post.data.pubDate)}
           </time>
 
           <span class="tl-dot" style={`--jx:${jitter(post.id)}px`} aria-hidden="true"></span>
 
           <div class="tl-body">
-            <a class="tl-title" href={`/blog/${post.data.slug ?? post.id}`}>
+            <a class="tl-title" data-id={post.id} href={`/blog/${post.data.slug ?? post.id}`}>
               {post.data.title}
             </a>
             <p class="tl-desc">{post.data.description}</p>
@@ -76,6 +87,21 @@ const jitter = (id: string) => (hash(id) % 17) - 8;
     })}
   </ol>
 </main>
+
+<script is:inline>
+  (function () {
+    var KEY = 'visited-posts';
+    var visited = [];
+    try { visited = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    document.querySelectorAll('.tl-title').forEach(function (a) {
+      if (visited.indexOf(a.dataset.id) !== -1) a.classList.add('is-visited');
+      a.addEventListener('click', function () {
+        if (visited.indexOf(a.dataset.id) === -1) visited.push(a.dataset.id);
+        try { localStorage.setItem(KEY, JSON.stringify(visited)); } catch (e) {}
+      });
+    });
+  })();
+</script>
 
 </body>
 </html>

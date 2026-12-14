@@ -12,7 +12,7 @@ const { slug } = Astro.props;
 	</div>
 
 	<ul class="comment-list" id="comment-list"></ul>
-	<p class="comment-empty" id="comment-empty" hidden>還沒有留言，來當第一個吧。</p>
+	<p class="comment-empty" id="comment-empty" hidden> </p>
 
 	<form class="comment-form" id="comment-form">
 		<div class="reply-banner" id="reply-banner" hidden>
@@ -21,7 +21,7 @@ const { slug } = Astro.props;
 		</div>
 		<div class="form-row">
 			<input name="name" maxlength="30" placeholder="暱稱（選填）" autocomplete="nickname" />
-			<input name="email" type="email" maxlength="100" placeholder="email（選填，不會公開）" autocomplete="email" />
+			<input name="email" type="email" maxlength="100" placeholder="E-mail（選填，不會公開）" autocomplete="email" />
 		</div>
 		<!-- 蜜罐：使用者看不到 -->
 		<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />

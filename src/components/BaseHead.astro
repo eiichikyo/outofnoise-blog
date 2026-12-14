@@ -10,21 +10,27 @@ interface Props {
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-
 const { title, description, image } = Astro.props;
 
-// 預覽圖與網站 icon 同步：預設使用 public/favicon.png
-const defaultImage = '/favicon.png';
+// 站點 icon，所有地方統一使用
+const siteIcon = '/favicon.png';
+
+// 分享預覽圖：有傳入 image 就用，否則用站點 icon
 const imageSrc = image
 	? (typeof image === 'string' ? image : image.src)
-	: defaultImage;
+	: siteIcon;
 const ogImage = new URL(imageSrc, Astro.site ?? Astro.url);
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<!-- 站點 icon：分頁、書籤、iOS 主畫面 -->
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/favicon.png" />
+
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
 	rel="alternate"

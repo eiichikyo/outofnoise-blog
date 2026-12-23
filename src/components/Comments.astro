@@ -138,7 +138,7 @@ const slug = Astro.props.slug.replace(/[\/\\\s]+/g, '-');
 
         // 直接把新留言加到畫面上，不必重新整理
         if (data.comment) this.comments.push(data.comment);
-        form.querySelector('textarea')!.value = '';
+        form.reset();
         status.textContent = '';
         this.resetReply();
         this.render();
@@ -227,7 +227,7 @@ const slug = Astro.props.slug.replace(/[\/\\\s]+/g, '-');
         list.append(node);
       }
 
-      if (!this.comments.length) list.textContent = '還沒有留言，來搶頭香吧！';
+      if (!this.comments.length) list.textContent = '一片荒涼…！';
     }
   }
 

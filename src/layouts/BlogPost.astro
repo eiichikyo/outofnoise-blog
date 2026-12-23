@@ -223,6 +223,19 @@ const year = new Date().getFullYear();
 		text-indent: 0;
 	}
 
+	/* 圖片：不超出版面，並取消段落縮排 */
+	.prose :global(img) {
+		max-width: 100%;
+		height: auto;
+		border-radius: 8px;
+	}
+
+	.prose :global(p > img) {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+	}
+
 	.toc {
 		position: sticky;
 		top: 6rem;
@@ -334,3 +347,35 @@ const year = new Date().getFullYear();
 		}
 	}
 </style>
+
+<script>
+  const imgs = document.querySelectorAll<HTMLImageElement>('.prose figure img, .prose p > img');
+  if (imgs.length) {
+    const box = document.createElement('div');
+    box.className = 'lightbox';
+    box.hidden = true;
+    const big = document.createElement('img');
+    box.appendChild(big);
+    document.body.appendChild(box);
+
+    const close = () => { box.hidden = true; document.body.style.overflow = ''; };
+    imgs.forEach((img) => {
+      img.addEventListener('click', () => {
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt;
+        box.hidden = false;
+        document.body.style.overflow = 'hidden';
+      });
+    });
+    box.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    // 擋右鍵與拖曳存圖
+    const block = (e: Event) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('.lightbox') || (t instanceof HTMLImageElement && t.closest('.prose'))) e.preventDefault();
+    };
+    document.addEventListener('contextmenu', block);
+    document.addEventListener('dragstart', block);
+  }
+</script>

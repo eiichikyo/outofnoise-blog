@@ -34,7 +34,7 @@ export default async (req: Request, _context: Context) => {
     return Response.json({ error: 'invalid slug' }, { status: 400 });
   }
 
-  const store = getStore('comments');
+  const store = getStore({ name: 'comments', consistency: 'strong' });
   const prefix = `${encodeURIComponent(slug)}/`;
   const admin = isAdmin(req);
 
@@ -77,6 +77,9 @@ export default async (req: Request, _context: Context) => {
     const body = typeof data.body === 'string' ? data.body.trim() : '';
     const email = typeof data.email === 'string' ? data.email.trim() : '';
 
+    if (!name) {
+      return Response.json({ error: '請填寫暱稱' }, { status: 400 });
+    }
     if (!body) {
       return Response.json({ error: '內容不可為空' }, { status: 400 });
     }
@@ -107,7 +110,7 @@ export default async (req: Request, _context: Context) => {
       id,
       parentId,
       replyTo,
-      name: name || '匿名',
+      name,
       email: email || null,
       body,
       createdAt: new Date().toISOString(),

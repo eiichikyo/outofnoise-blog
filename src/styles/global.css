@@ -532,7 +532,7 @@ hr {
     font-size: 0.8rem;
     color: var(--subtle);
     line-height: 1.6;
-    opacity: 0.85;
+    opacity: 0.70;
 }
 
 /* 標籤列 */
@@ -579,6 +579,243 @@ hr {
 .prose strong,
 .prose b {
     font-weight: 700;
+}
+
+/* =====================================================================
+ * 文章內的圖片與說明文字
+ *
+ * 用法（MDX）：
+ *   <figure>
+ *     <Image src={img1} alt="說明文字" />
+ *     <figcaption>說明文字</figcaption>
+ *   </figure>
+ *
+ * 圖片：相對正文居中，縮圖寬度與高度都有上限，
+ *       用 object-fit: contain 避免直式照片被拉伸或裁切。
+ *       點擊後在燈箱中放大（需搭配 BlogPost.astro 內的 script）。
+ * 說明：比正文小、顏色淡、與圖片左邊緣對齊，貼在圖片下方。
+ * 分割線：不再自動加，需要時自己寫 --- 手動插入。
+ * 並排：用 <div class="fig-row"> 包住多張圖或多個 figure（見下方說明）。
+ * 防存圖：只能擋右鍵、拖曳、長按選單，擋不了截圖與開發者工具。
+ * ===================================================================== */
+
+/* 圖片外框：置中，上下留白 */
+.prose figure {
+    display: table;                    /* 寬度剛好等於圖片，並整體相對正文居中 */
+    position: relative;
+    margin: 1.5em auto;
+    padding: 0;
+    text-align: left;
+}
+
+
+/* 手動插入的分割線（Markdown 的 --- 或 <hr />）用同樣的淡色 */
+.prose hr {
+    border: none;
+    border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    margin: 1.5em 0;
+}
+
+/* 圖片本身：不超出正文寬度，過高的直式照片限制高度 */
+.prose figure img,
+.prose p > img {
+    display: block;
+    margin: 0 auto;
+    max-width: min(90vw, 480px);       /* 網頁版縮圖寬度上限，想調整就改 480；不用 % 是為了讓說明文字能算出正確寬度 */
+    max-height: 55vh;                  /* 高度上限，避免直式照片太長 */
+    cursor: zoom-in;                   /* 提示可點開大圖 */
+    -webkit-user-drag: none;           /* 禁止拖曳存圖 */
+    -webkit-touch-callout: none;       /* iOS 長按不跳出「儲存圖片」選單 */
+    user-select: none;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* 說明文字：小字、淡色、置中 */
+.prose figcaption {
+    display: table-caption;            /* 表格說明欄：寬度不會超過圖片，過長會自動換行 */
+    caption-side: bottom;
+    padding-top: 0.6em;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--subtle);
+    opacity: 0.85;
+    text-align: left;
+    letter-spacing: 0.03em;
+}
+
+/* 手機：圖片高度上限略放寬，說明字級保持可讀 */
+@media (max-width: 720px) {
+    .prose figure {
+        margin: 1.2em auto;            /* auto 讓圖片相對正文居中，與網頁版一致 */
+    }
+
+    .prose figure img,
+    .prose p > img {
+        max-width: min(70vw, 300px);   /* 手機縮圖再小一點 */
+        max-height: 40vh;
+    }
+
+    .prose figcaption {
+        font-size: 0.75rem;
+    }
+}
+
+/* .md 檔裡 Markdown 圖片會被包在 <p> 內：圖片外框裡的段落不要縮排、不留底部間距 */
+.prose figure p {
+    margin: 0 !important;
+    text-indent: 0 !important;
+}
+
+/* 保險：BlogPost.astro 內若另外替 img 設了 width: 100% 之類的樣式，
+ * 會蓋過上面的大小限制，這裡用 !important 強制以此處為準。 */
+.prose figure img,
+.prose p > img {
+    width: auto !important;
+    height: auto !important;
+    max-width: min(90vw, 480px) !important;
+    max-height: 55vh !important;
+}
+
+@media (max-width: 720px) {
+    .prose figure img,
+    .prose p > img {
+        max-width: min(70vw, 300px) !important;
+        max-height: 40vh !important;
+    }
+}
+
+/* =====================================================================
+ * 多張圖片並排
+ *
+ * 用法（.md 檔，每個區塊之間要空一行）：
+ *   <div class="fig-row">
+ *
+ *   <figure>
+ *
+ *   ![說明](./圖片/a.jpeg)
+ *
+ *   <figcaption>說明文字</figcaption>
+ *   </figure>
+ *
+ *   <figure>
+ *   ……第二張，寫法相同……
+ *   </figure>
+ *
+ *   </div>
+ *
+ * 沒有說明文字的話，div 裡直接放幾行 ![](...) 即可。
+ * 整排共用一行說明（居中）：在 div 最後面直接寫 <figcaption>說明</figcaption>。
+ * 預設兩張一排；三張以上請寫 <div class="fig-row" style="--n:3">。
+ * 每張圖寬度 = (正文寬度 − 間距) ÷ 張數，整排相對正文居中。
+ * ===================================================================== */
+.fig-row {
+    --gap: 1rem;                       /* 圖與圖的間距 */
+    --n: 2;                            /* 一排幾張 */
+    --row-w: min(720px, calc(100vw - 2em)); /* 正文可用寬度 */
+    display: grid;                     /* 用 grid 固定成 n 欄，圖片不會因為算錯寬度而掉到下一行 */
+    grid-template-columns: repeat(var(--n), auto);
+    justify-content: center;           /* 整排居中 */
+    align-items: start;                /* 頂端對齊，說明長短不同也不會影響圖片位置 */
+    gap: 0 var(--gap);                 /* 只留左右間距，上下不留 */
+    margin: 1.5em 0;
+}
+
+/* 依圖片數量自動縮小，不用再手寫 --n（需要時仍可用 style="--n:數字" 強制指定）。
+ * 數子元素時要排除最後那個共用說明（figcaption）。 */
+.fig-row:has(> :nth-child(3):not(figcaption)),
+.fig-row:has(img:nth-of-type(3)) { --n: 3; }
+.fig-row:has(> :nth-child(4):not(figcaption)),
+.fig-row:has(img:nth-of-type(4)) { --n: 4; }
+.fig-row:has(> :nth-child(5):not(figcaption)),
+.fig-row:has(img:nth-of-type(5)) { --n: 5; }
+.fig-row:has(> :nth-child(6):not(figcaption)),
+.fig-row:has(img:nth-of-type(6)) { --n: 6; }
+
+.prose .fig-row figure {
+    margin: 0;
+}
+
+/* 圖片不論是各自一段，還是被 Markdown 包進同一個段落，
+ * 都讓 <p> 不產生自己的方框，裡面的圖片直接成為並排的項目。 */
+.prose .fig-row > p {
+    display: contents;
+}
+
+.prose .fig-row p > img {
+    margin: 0;
+}
+
+/* 整排共用的說明文字：直接寫在 .fig-row 裡，獨佔一行，相對所有圖片居中 */
+.prose .fig-row > figcaption {
+    display: block;
+    grid-column: 1 / -1;               /* 橫跨所有欄，獨佔圖片下方一行 */
+    padding-top: 0.6em;
+    text-align: center;
+}
+
+.prose .fig-row img {
+    max-width: min(480px, calc((var(--row-w) - (var(--n) - 1) * var(--gap)) / var(--n) - 1px)) !important;
+    max-height: 55vh !important;
+}
+
+@media (max-width: 720px) {
+    .fig-row {
+        --gap: 0.6rem;
+    }
+
+    .prose .fig-row img {
+        max-height: 40vh !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .fig-row {
+        --row-w: min(720px, calc(100vw - 1em));
+    }
+}
+
+/* =====================================================================
+ * 圖片燈箱（點擊縮圖後的大圖）
+ * 由 BlogPost.astro 內的 script 建立 .lightbox；點任何地方或按 Esc 關閉。
+ * 大圖設 pointer-events: none，右鍵與長按都落在背景層上，沒有「儲存圖片」可選。
+ * ===================================================================== */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgba(0, 0, 0, 0.88);
+    cursor: zoom-out;
+}
+
+/* display: flex 會蓋過 hidden 屬性，所以要另外寫 */
+.lightbox[hidden] {
+    display: none;
+}
+
+.lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+@media (max-width: 720px) {
+    .lightbox {
+        padding: 0.75rem;
+    }
 }
 
 /* =====================================================================

@@ -3,18 +3,25 @@ import { getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 
 export async function getStaticPaths() {
+  // 沒寫 slug 時用 id；資料夾式文章的 id 若帶有 /index 就去掉
+  const getSlug = (post: { id: string; data: { slug?: string } }) =>
+    post.data.slug ?? post.id.replace(/\/index$/, '');
+
   const posts = await getCollection('blog');
   return posts.map((post) => ({
-    params: { slug: post.data.slug ?? post.id },
-    props: { post },
+    params: { slug: getSlug(post) },
+    props: { post, slug: getSlug(post) },
   }));
 }
 
-const { post } = Astro.props;
+const { post, slug } = Astro.props;
 const { Content } = await render(post);
 
-const slug = post.data.slug ?? post.id;
-const wordCount = post.body ? post.body.replace(/\s/g, '').length : 0;
+// 去掉 MDX 的 import 行和 <Figure /> 標籤，避免被算進字數
+const body = (post.body ?? '')
+  .replace(/^import .*$/gm, '')
+  .replace(/<Figure[\s\S]*?\/>/g, '');
+const wordCount = body.replace(/\s/g, '').length;
 const readingTime = Math.max(1, Math.round(wordCount / 500));
 ---
 <BlogPost

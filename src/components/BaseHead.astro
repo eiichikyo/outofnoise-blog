@@ -1,7 +1,7 @@
 ---
-import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import { SITE_TITLE } from '../consts';
+import '../styles/global.css';
 
 interface Props {
 	title: string;
@@ -9,8 +9,9 @@ interface Props {
 	image?: ImageMetadata | string;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { title, description, image } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 // 站點 icon，所有地方統一使用
 const siteIcon = '/favicon.png';
@@ -22,7 +23,6 @@ const imageSrc = image
 const ogImage = new URL(imageSrc, Astro.site ?? Astro.url);
 ---
 
-<!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 

@@ -3,12 +3,13 @@ interface Props {
   slug: string;
 }
 
+
 // function 不接受斜線和空白（例如子資料夾裡的文章），統一換成 -
 const slug = Astro.props.slug.replace(/[\/\\\s]+/g, '-');
 ---
 
 <comment-section data-slug={slug}>
-  <h2>留言</h2>
+  <h3>留言</h3>
 
   <div class="form-home">
     <form>
@@ -18,7 +19,7 @@ const slug = Astro.props.slug.replace(/[\/\\\s]+/g, '-');
       </p>
       <input name="name" placeholder="暱稱（必填）" maxlength="30" required />
       <input name="email" type="email" placeholder="E-mail（選填，不公開）" maxlength="100" />
-      <textarea name="body" placeholder="想說些什麼？" maxlength="500" rows="4" required></textarea>
+      <textarea name="body" placeholder="嘟些什麼？" maxlength="500" rows="4" required></textarea>
       <!-- 蜜罐欄位：真人看不到 -->
       <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <button type="submit" disabled>送出</button>

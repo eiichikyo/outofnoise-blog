@@ -48,9 +48,9 @@ const chars = [...siteTitle];
   </nav>
 
   <div class="stats">
-    <div id="days-running">Running ... days</div>
+    <div id="days-running">Barely holding together for ... days</div>
     <div>{posts.length} posts · {totalChars} characters</div>
-    <div>© {new Date().getFullYear()} · <em class="site-name">outofnoise</em> · All rights reserved.</div>
+    <div>© {new Date().getFullYear()} · <em class="site-name">記憶消融前。</em> · All rights reserved.</div>
   </div>
 
   <!-- About me 等之後的板塊放在這裡 -->
@@ -61,7 +61,8 @@ const chars = [...siteTitle];
   const createdAt = new Date('2026-07-04T00:00:00+08:00');
   const daysRunning = Math.floor((Date.now() - createdAt.getTime()) / 86400000);
   const el = document.getElementById('days-running');
-  if (el) el.textContent = `Running ${daysRunning} days`;
+  if (el) el.textContent = `Barely holding together for ${daysRunning} days`;
 </script>
 </body>
 </html>
+
